@@ -1,0 +1,129 @@
+server:
+  port: 8080
+
+  tomcat:
+    max-http-form-post-size: 512MB
+    connection-timeout: 120000
+
+spring:
+  application:
+    name: cvscanner
+
+  security:
+    user:
+      name: disabled
+      password: disabled
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/cvscanner_db
+    username: cvscanner_user
+    password: cvscanner_pass
+    driver-class-name: org.postgresql.Driver
+
+    hikari:
+      pool-name: CVScannerHikariPool
+      maximum-pool-size: 20
+      minimum-idle: 5
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+        jdbc:
+          batch_size: 50
+
+        order_inserts: true
+        order_updates: true
+
+        show_sql: false
+        format_sql: false
+
+    open-in-view: false
+
+  batch:
+    jdbc:
+      initialize-schema: always
+
+    job:
+      enabled: false
+
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 500MB
+      max-request-size: 500MB
+
+  task:
+    execution:
+      pool:
+        core-size: 4
+        max-size: 16
+        queue-capacity: 100
+      thread-name-prefix: async-task-
+
+  mail:
+    host: ${MAIL_HOST:smtp.gmail.com}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:noreply@cvscanner.com}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+            required: true
+
+cvscanner:
+  upload:
+    temp-dir: ${UPLOAD_TEMP_DIR:uploads/temp}
+
+  batch:
+    chunk-size: ${BATCH_CHUNK_SIZE:10}
+
+    skip-limit: ${BATCH_SKIP_LIMIT:100}
+
+  notification:
+    enabled: ${EMAIL_NOTIFICATION_ENABLED:false}
+    hr-email: ${HR_EMAIL:hr@company.com}
+
+  security:
+    jwt:
+      secret: ${JWT_SECRET:dGhpcklzQURlbW9TZWNyZXRLZXlGb3JDVlNjYW5uZXJQcm9qZWN0VGhhdE11c3RCZUNoYW5nZWRJblByb2R1Y3Rpb24h}
+      expiration: ${JWT_EXPIRATION:86400000}
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+    enabled: true
+
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: true
+    operations-sorter: method
+    tags-sorter: alpha
+    doc-expansion: list
+
+logging:
+  level:
+    com.cvscanner: INFO
+    org.springframework.batch: WARN
+
+    org.hibernate.SQL: WARN
+    org.hibernate.type.descriptor.sql: WARN
+
+    org.springframework: WARN
+
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%level] [%thread] %logger{36} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%level] [%thread] %logger{36} - %msg%n"
+
+  file:
+    name: logs/cvscanner.log
